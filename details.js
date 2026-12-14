@@ -13,10 +13,10 @@ const wineProfiles={
 function enhanceWine(wine){
  const p=wineProfiles[wine[0]],known=p&&defaults.wines.some(w=>w[0]===wine[0]&&w[1]===wine[1]&&w[2]===wine[2]);
  let panel=$('wineDetails');if(!panel){panel=document.createElement('section');panel.id='wineDetails';$('description').after(panel)}panel.replaceChildren();
- let mapPanel=$('districtMap');if(!mapPanel){mapPanel=document.createElement('section');mapPanel.id='districtMap';$('map').before(mapPanel)}mapPanel.replaceChildren();
+ let mapPanel=$('districtMap');if(!mapPanel){mapPanel=document.createElement('section');mapPanel.id='districtMap';$('map').before(mapPanel)}const mapLink=$('map');mapPanel.replaceChildren();
  let visual=document.querySelector('.wine-visual');if(!visual){visual=document.createElement('div');visual.className='wine-visual';const scene=document.querySelector('.bottle-scene');scene.before(visual);visual.append(scene)}visual.append(mapPanel);
  let slogan=$('wineSlogan');if(!slogan){slogan=document.createElement('p');slogan.id='wineSlogan';$('wineName').after(slogan)}slogan.textContent=known?p.slogan:'';$('wineName').textContent=wine[0]+' · '+(known?p.vintage:'Årgång ej angiven');
- if(!known){$('description').textContent=wine[2];$('meters').hidden=true;return}
+ if(!known){if(mapLink)mapPanel.append(mapLink);$('description').textContent=wine[2];$('meters').hidden=true;return}
  $('description').textContent=p.text;$('meters').hidden=false;
  const chips=document.createElement('div');chips.className='wine-chips';for(const text of ['🍇 '+p.grape,'🍷 '+p.type,'🌡 '+p.temp]){const chip=document.createElement('span');chip.textContent=text;chips.append(chip)}panel.append(chips);const aromas=document.createElement('p');aromas.className='aromas';aromas.textContent=p.aromas;panel.append(aromas);
  [...$('meters').children].forEach((el,i)=>{el.querySelector('.gauge').style.setProperty('--angle',p.levels[i]*36+'deg');el.setAttribute('aria-label',['Fyllighet','Friskhet','Strävhet'][i]+': '+p.levels[i]+' av 5');let value=document.createElement('b');value.textContent=' '+p.levels[i]+'/5';el.append(value)});
@@ -31,5 +31,5 @@ function enhanceWine(wine){
  const label=document.createElement('span');label.className='district-label';label.textContent=wine[1];marker.append(label);
  world.append(image,marker);caption.textContent=wine[1]+' · pulserande zon visar distriktets ungefärliga läge, inte dess exakta gräns.';
  const credit=document.createElement('a');credit.href='https://github.com/johan/world.geo.json';credit.target='_blank';credit.rel='noopener';credit.textContent='Kartdata: world.geo.json';
- mapPanel.append(heading,world,caption,$('map'),credit);
+ mapPanel.append(heading,world,caption,mapLink,credit);
 }
