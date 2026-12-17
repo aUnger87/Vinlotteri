@@ -16,6 +16,14 @@ if (state.slots) {
       state.wines[index]=structuredClone(defaults.wines[i]);
   }
 }
+// A demo draw does not award its real replacement.
+const samples=['','Villa Aurora','Maison Lune','Costa Clara','Rosé des Amis','Weingut Morgen','Terra Notte','Sol de Andes'];
+for (const [i,sample] of samples.entries()) {
+  const wine=defaults.wines[i];
+  if(sample && wine && state.history.some(r=>r.wine===sample) &&
+     !state.history.some(r=>r.wine===wine[0]) && !state.wines.some(w=>w[0]===wine[0]) &&
+     state.wines.length<60) state.wines.push(structuredClone(wine));
+}
 state.slots=defaults.wines.map(w=>w[0]);
 if(state.repeat===false){for(const result of (state.history||[]))state.names.push(result.person);state.repeat=true;save();}
 if (state.rosterUpdated!==2) {
@@ -186,7 +194,41 @@ const raffleAudio = (() => {
 
 function randomIndex(n){if(!Number.isInteger(n)||n<1)throw Error('Tom lista');const limit=Math.floor(4294967296/n)*n;let v;do{v=crypto.getRandomValues(new Uint32Array(1))[0]}while(v>=limit);return v%n}
 function draw(id,items,rotation,type){const c=$(id),ctx=c.getContext('2d'),n=items.length;ctx.clearRect(0,0,900,900);if(!n)return;ctx.save();ctx.translate(450,450);ctx.rotate(rotation*Math.PI/180);let colors=type?['#460049','#773255','#a85977','#de98a7','#704465','#392b52']:['#004449','#246466','#43887c','#7db5a2','#b5f2ca','#38645d'];for(let i=0;i<n;i++){let start=i*2*Math.PI/n-Math.PI/2;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,438,start,start+2*Math.PI/n);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle='#ffffff22';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.rotate(n===1?0:start+Math.PI/n);ctx.textAlign='right';ctx.fillStyle=colors[i%colors.length]==='#b5f2ca'?'#004449':'#fff';ctx.font=`700 ${n>30?22:n>16?28:36}px "DM Sans",sans-serif`;ctx.shadowColor=type?"#ffc5ce":"#b5f2ca";ctx.shadowBlur=6;let label=type&&items[i]==="Camino de Navaherreros 2025"?"Navaherreros 2025":items[i];const text=label.length>21?label.slice(0,19)+'…':label;ctx.lineWidth=3;ctx.strokeStyle='#102821aa';if(n===1){ctx.textAlign='center';ctx.strokeText(label,0,-205,650);ctx.fillText(label,0,-205,650)}else{ctx.strokeText(text,405,12,270);ctx.fillText(text,405,12,270)}ctx.restore()}ctx.restore()}
-function render(){draw('people',state.names,angles[0],0);draw('wines',state.wines.map(w=>w[0]),angles[1],1);$('peopleCount').textContent=state.names.length+' deltagare';$('wineCount').textContent=state.wines.length+' flaskor';$('spinPeople').disabled=busy||person!==null||!state.names.length||!state.wines.length;$('spinWine').disabled=busy||person===null||!state.wines.length;$('settings').disabled=busy||person!==null;$('step1').classList.toggle('active',person===null);$('step2').classList.toggle('active',person!==null);$('results').replaceChildren();if(!state.history.length){let p=document.createElement('p');p.textContent='Den första historien börjar med ett snurr.';$('results').append(p)}for(const r of state.history.slice().reverse()){let div=document.createElement('div');div.className='result';let strong=document.createElement('strong');strong.textContent=r.person;div.append(strong,document.createTextNode(r.wine));$('results').append(div)}}
+function render(){draw('people',state.names,angles[0],0);draw('wines',state.wines.map(w=>w[0]),angles[1],1);$('peopleCount').textContent=state.names.length+' deltagare';$('wineCount').textContent=state.wines.length+' flaskor';$('spinPeople').disabled=busy||person!==null||!state.names.length||!state.wines.length;$('spinWine').disabled=busy||person===null||!state.wines.length;$('resetDraw').disabled=busy;$('settings').disabled=busy||person!==null;$('step1').classList.toggle('active',person===null);$('step2').classList.toggle('active',person!==null);$('results').replaceChildren();if(!state.history.length){let p=document.createElement('p');p.textContent='Den första historien börjar med ett snurr.';$('results').append(p)}for(const r of state.history.slice().reverse()){let div=document.createElement('div');div.className='result';let strong=document.createElement('strong');strong.textContent=r.person;div.append(strong,document.createTextNode(r.wine));$('results').append(div)}}
 async function spin(type){if(busy)return;const items=type?state.wines:state.names;if(!items.length||(type&&person===null)||(!type&&person!==null))return;busy=true;render();const i=randomIndex(items.length),start=angles[type],target=(360-(i+.5)*360/items.length)%360,end=start+360*(7+randomIndex(4))+((target-start%360+360)%360),duration=reduced?10:8500+randomIndex(3501),brake=3.1+randomIndex(1001)/1000;const t=performance.now();await new Promise(resolve=>{function tick(now){let p=Math.min(1,(now-t)/duration);const previous=angles[type];angles[type]=start+(end-start)*(1-Math.pow(1-p,brake));if(!reduced)raffleAudio.turn(previous,angles[type],type);draw(type?'wines':'people',type?items.map(w=>w[0]):items,angles[type],type);if(p<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)});busy=false;if(!type){raffleAudio.settle();person={name:items[i],index:i};$('personLabel').classList.add('winner-glow');$('personLabel').textContent=person.name+' står på tur!';$('status').textContent='Nu återstår det viktigaste: vilket vin blir det?';render();$('spinWine').focus()}else{const wine=state.wines.splice(i,1)[0];$('wineLabel').textContent=wine[0];$('wineLabel').classList.add('winner-glow');state.history.push({person:person.name,wine:wine[0]});save();$('winner').textContent='SKÅL, '+person.name.toLocaleUpperCase('sv-SE')+'!';$('wineName').textContent=wine[0];$('origin').textContent=wine[1];$('description').textContent=wine[2];$('pairing').textContent=wine[3];$('map').href='https://www.openstreetmap.org/search?query='+encodeURIComponent(wine[1]);$('meters').replaceChildren();['Fyllighet','Friskhet','Strävhet'].forEach((label,j)=>{let d=document.createElement('div');d.className='meter';let g=document.createElement('div');g.className='gauge';g.style.setProperty('--angle',[120,150,80][j]+'deg');d.append(g,document.createTextNode(label));$('meters').append(d)});enhanceWine(wine);$('reveal').showModal();raffleAudio.toast();if(!reduced)for(let k=0;k<65;k++){let c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#B5F2CA','#E61978','#FFC5CE','#99E6F6'][k%4];c.style.animationDelay=Math.random()*.7+'s';$('reveal').append(c);setTimeout(()=>c.remove(),4000)}render()}}
 function next(){if($('reveal').open)$('reveal').close();person=null;angles=[0,0];$('personLabel').classList.remove('winner-glow');$('wineLabel').classList.remove('winner-glow');$('personLabel').textContent='Nästa vinnare?';$('wineLabel').textContent='En flaska att upptäcka.';$('status').textContent=!state.wines.length?'Alla flaskor har hittat hem. Skål för kvällens vinnare!':!state.names.length?'Alla deltagare har vunnit. Starta en ny omgång för resterande flaskor.':'Alla deltagare har lika stor chans vid varje dragning.';render()}
-$('spinPeople').onclick=()=>spin(0);$('spinWine').onclick=()=>spin(1);$('next').onclick=next;$('closeReveal').onclick=next;$('reveal').addEventListener('cancel',e=>{e.preventDefault();next()});$('settings').onclick=()=>{$('namesInput').value=state.names.join('\n');$('winesInput').value=state.wines.map(w=>w.join(' | ')).join('\n');$('editor').showModal()};$('closeEditor').onclick=()=>$('editor').close();$('save').onclick=()=>{let names=$('namesInput').value.split('\n').map(s=>s.trim()).filter(Boolean),wines=$('winesInput').value.split('\n').filter(s=>s.trim()).map(s=>{let a=s.split('|').map(v=>v.trim());return[a[0],a[1]||'Distrikt ej angivet',a[2]||'Beskrivning kommer snart.',a[3]||'Matchning kommer snart.']});if(!names.length||!wines.length||names.length>60||wines.length>60){$('error').textContent='Ange 1–60 deltagare och 1–60 flaskor.';return}state={names,wines,rosterUpdated:2,repeat:true,history:[],slots:defaults.wines.map(w=>w[0])};save();$('editor').close();next()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('status').textContent='Helskärm stöds inte i denna webbläsare.'}};render();
+$('spinPeople').onclick=()=>spin(0);$('spinWine').onclick=()=>spin(1);$('next').onclick=next;$('closeReveal').onclick=next;$('reveal').addEventListener('cancel',e=>{e.preventDefault();next()});const formatWines=list=>list.map(w=>w.join(' | ')).join('\n');
+const drawInfo=document.createElement('p');
+$('winesInput').closest('label').before(drawInfo);
+const resetDraw=document.createElement('button');
+resetDraw.id='resetDraw';
+resetDraw.type='button';
+resetDraw.title='Återställ lotteriet';
+resetDraw.setAttribute('aria-label',resetDraw.title);
+resetDraw.textContent='↺';
+resetDraw.style.cssText='background:transparent;border-color:transparent;padding:4px 8px;color:#ded6e6;font-size:20px;white-space:nowrap';
+const resetLabel=document.createElement('span');
+resetLabel.textContent=' Återställ lotteriet';
+resetLabel.style.fontSize='14px';
+resetDraw.append(resetLabel);
+const compactHeader=matchMedia('(max-width: 960px)');
+function sizeReset(){resetLabel.hidden=compactHeader.matches}
+sizeReset();
+compactHeader.addEventListener('change',sizeReset);
+$('settings').before(resetDraw);
+resetDraw.onclick=()=>{
+  if(busy||!confirm('Återställ lotteriet? Alla resultat och eventuella egna vinändringar rensas. Alla '+defaults.wines.length+' viner läggs tillbaka på hjulet. Deltagarna behålls.'))return;
+  state.wines=structuredClone(defaults.wines);
+  state.history=[];
+  state.slots=defaults.wines.map(w=>w[0]);
+  save();
+  next();
+};
+$('settings').onclick=()=>{
+  $('namesInput').value=state.names.join('\n');
+  $('winesInput').value=formatWines(state.wines);
+  const won=state.history.map(r=>r.wine);
+  drawInfo.textContent=state.wines.length+' kvar på hjulet.'+(won.length?' Redan utdelade i denna webbläsare: '+won.join(', ')+'.':'');
+
+  $('editor').showModal()
+};$('closeEditor').onclick=()=>$('editor').close();$('save').onclick=()=>{let names=$('namesInput').value.split('\n').map(s=>s.trim()).filter(Boolean),wines=$('winesInput').value.split('\n').filter(s=>s.trim()).map(s=>{let a=s.split('|').map(v=>v.trim());return[a[0],a[1]||'Distrikt ej angivet',a[2]||'Beskrivning kommer snart.',a[3]||'Matchning kommer snart.']});if(!names.length||!wines.length||names.length>60||wines.length>60){$('error').textContent='Ange 1–60 deltagare och 1–60 flaskor.';return}state={names,wines,rosterUpdated:2,repeat:true,history:[],slots:defaults.wines.map(w=>w[0])};save();$('editor').close();next()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('status').textContent='Helskärm stöds inte i denna webbläsare.'}};render();
