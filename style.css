@@ -62,3 +62,35 @@ html,body{height:100%;margin:0;overflow:hidden}.screen-shell{position:fixed;inse
 .score-footer .primary{padding:12px 26px}
 #standings.compact .score-table tbody :is(td,th){padding-block:3px}
 #standings.compact .bottle-token{zoom:.8}
+
+/* Large-screen wine presentation */
+#reveal .dialog-fit{padding:36px;min-height:1020px}
+#reveal .reveal-grid{grid-template-columns:36% minmax(0,1fr);align-items:center}
+#reveal .bottle-scene{height:480px;padding:14px 18px 42px}
+#reveal .bottle-scene.reviewed{grid-template-columns:38% 62%}
+#reveal .reviewed .halo{left:-15%}
+#reveal .bottle-scene img{height:418px;max-height:418px;min-width:0}
+#reveal .bottle-caption{font-size:14px;letter-spacing:1px;text-align:center;left:8px;right:8px}
+#reveal .wine-review{display:grid;justify-items:center;gap:14px;position:relative;text-align:center;color:#460049;text-decoration:none;padding:10px}
+.wine-review strong{font:700 72px/1 Georgia,serif;letter-spacing:-3px;border-block:2px solid #af8446;padding:6px 12px 10px}
+.wine-review small{font:600 26px "DM Sans",sans-serif;letter-spacing:0}
+.wine-review b{font-size:23px;color:#98215c}
+.wine-review b:empty{display:none}
+.wine-review em{font:italic 26px/1.23 Georgia,serif;text-wrap:balance}
+.wine-review span{font-size:18px;font-weight:700;color:#00675e;text-decoration:underline;text-underline-offset:4px}
+#reveal #districtMap .country-map{max-height:302px}
+#reveal #districtMap h3{font-size:23px}
+#reveal #districtMap p{font-size:16px!important}
+#reveal #districtMap>a{font-size:15px}
+#reveal .wine-story{padding:0 6px 0 36px}
+#reveal #winner{font-size:25px}
+#reveal .wine-story h2{font-size:52px;margin:14px 0;text-wrap:balance}
+#reveal #wineSlogan{font-size:29px;line-height:1.28}
+#reveal .wine-story p{font-size:25px;line-height:1.42;margin:16px 0}
+#reveal .wine-story .origin{font-size:26px}
+#reveal .wine-chips span,#reveal .meter{font-size:22px}
+#reveal .wine-story .aromas,#reveal .pairing{font-size:27px;line-height:1.4}
+#reveal #meters{padding:20px;margin:20px 0}
+#reveal .wine-story .demo-note,#reveal .wine-story a{font-size:16px}
+#reveal .wine-story button{font-size:21px}
+#reveal .dialog-fit{display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}

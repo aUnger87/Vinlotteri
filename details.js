@@ -15,6 +15,109 @@ const wineProfiles={"La Spinetta 2025":{"title":"La Spinetta Langhe Nebbiolo 202
 "Camino de Navaherreros 2025":{"title":"Camino de Navaherreros 2025","caption":"Bodegas Bernabeleva · Vinos de Madrid","point":[40.36,-4.4],"slogan":"Garnacha på hög höjd, med viol i doften.","grape":"Garnacha","type":"Rött · 14,5 %","temp":"16 °C","aromas":"🍓 Jordgubbar · 🪻 Viol · 🍊 Blodapelsin","levels":[3,4,2],"text":"På sluttningarna väster om Madrid växer garnacha på 500 till 830 meters höjd. Skogshallon och jordgubbar ger vinet en saftig smak. I avslutet kommer en frisk ton av blodapelsin och örter.","image":37094238,"product":"https://www.systembolaget.se/produkt/vin/camino-de-navaherreros-9506201/"}
 };
 const originalPhoto=document.getElementById('bottle').src;
+const wineReviews={
+ "Château Bouscassé 2020": {
+  "score": "94",
+  "max": 100,
+  "award": "",
+  "note": "Rökig lakrits, mörka plommon och kraftfulla tanniner.",
+  "source": "Wine Enthusiast",
+  "url": "https://www.wineenthusiast.com/buying-guide/alain-brumont-2020-chateau-bouscasse-red-madiran/"
+ },
+ "Montefalco Rosso 2023": {
+  "score": "92",
+  "max": 100,
+  "award": "",
+  "note": "Vildrosor, torkade körsbär och en nypa muskot.",
+  "source": "Wine Enthusiast",
+  "url": "https://www.wineenthusiast.com/buying-guide/arnaldo-caprai-2023-montefalco-rosso-sangiovese-sagrantino-montefalco-rosso/"
+ },
+ "Le Marigny 2025": {
+  "score": "14",
+  "max": 20,
+  "award": "Mer än prisvärt",
+  "note": "Gul frukt och plommon med en doft av kaprifol.",
+  "source": "Munskänkarna",
+  "url": "https://www.munskankarna.se/sv/vinlocus/tillfalligt-sortiment-20-november-2026/le-marigny-2025"
+ },
+ "Langlois Brut Réserve": {
+  "score": "91",
+  "max": 100,
+  "award": "",
+  "note": "Friskt och blommigt med röda äpplen och vita rosor.",
+  "source": "Wine Enthusiast",
+  "url": "https://www.wineenthusiast.com/buying-guide/langlois-nv-brut-reserve-chenin-blanc-cremant-de-loire/"
+ },
+ "Te Kairanga 2025": {
+  "score": "14,5",
+  "max": 20,
+  "award": "Mer än prisvärt",
+  "note": "Lingon, tranbär och färska örter med fina tanniner.",
+  "source": "Munskänkarna",
+  "url": "https://www.munskankarna.se/sv/vinlocus/tillfalligt-sortiment-27-november-2026/te-kairanga-estate-pinot-noir-2025"
+ },
+ "Kleine Zalze 2023": {
+  "score": "15",
+  "max": 20,
+  "award": "Fynd",
+  "note": "Mörk frukt, rejäla tanniner och ett kryddigt avslut.",
+  "source": "Munskänkarna",
+  "url": "https://www.munskankarna.se/sv/vinlocus/tillfalligt-sortiment-13-november-2026/vintners-choice-cabernet-sauvignon-2023"
+ },
+ "Camino de Navaherreros 2025": {
+  "score": "14,5",
+  "max": 20,
+  "award": "Fynd",
+  "note": "Saftiga körsbär, rabarber och blodapelsin.",
+  "source": "Munskänkarna",
+  "url": "https://www.munskankarna.se/sv/vinlocus/tillfalligt-sortiment-27-november-2026/camino-de-navaherreros-2025"
+ },
+ "Paul Durdilly 2025": {
+  "score": "13",
+  "max": 20,
+  "award": "Mer än prisvärt",
+  "note": "Hallon och jordgubbar med en ton av vanilj.",
+  "source": "Munskänkarna",
+  "url": "https://www.munskankarna.se/sv/vinlocus/fast-sortiment-nya-argangar-maj-2026/beaujolais-les-grandes-coasses-2025"
+ },
+ "Xavier Vignon 2024": {
+  "score": "13",
+  "max": 20,
+  "award": "Mer än prisvärt",
+  "note": "Svartpeppar och mörka bär i ett långt, varmt avslut.",
+  "source": "Munskänkarna",
+  "url": "https://munskankarna.se/sv/vinlocus/fast-sortiment-nya-argangar-september-2026/vacqueyras-2024"
+ },
+ "Les Bressades 2023": {
+  "score": "13,5",
+  "max": 20,
+  "award": "Prisvärt",
+  "note": "Svarta vinbär, mörka plommon och torkade örter.",
+  "source": "Munskänkarna",
+  "url": "https://munskankarna.se/sv/vinlocus/tillfalligt-sortiment-6-november-2026/les-vignes-de-mon-pere-rouge-2023"
+ },
+ "La Spinetta 2025": {
+  "score": "91",
+  "max": 100,
+  "award": "Fynd",
+  "note": "”Kanske den bästa La Spinetta Langhe Nebbiolon hittills.”",
+  "source": "Vinbanken",
+  "url": "https://vinbanken.se/artiklar/roda-viner-i-tillfalligt-sortiment-11-december-7027"
+ }
+};
+function showReview(scene,name){
+ scene.querySelector('.wine-review')?.remove();
+ const review=wineReviews[name];
+ scene.classList.toggle('reviewed',!!review);
+ if(!review)return;
+ const card=document.createElement('a');
+ card.className='wine-review';card.target='_blank';card.rel='noopener';card.href=review.url;
+ const score=document.createElement('strong'),scale=document.createElement('small');
+ score.textContent=review.score;scale.textContent='/'+review.max;score.append(scale);
+ const award=document.createElement('b'),note=document.createElement('em'),source=document.createElement('span');
+ award.textContent=review.award;note.textContent=review.note;source.textContent=review.source+' ↗';
+ card.append(score,award,note,source);scene.append(card);
+}
 function enhanceWine(wine){
  const p=wineProfiles[wine[0]],known=p&&defaults.wines.some(w=>w[0]===wine[0]&&w[1]===wine[1]&&w[2]===wine[2]);
  let panel=$('wineDetails');if(!panel){panel=document.createElement('section');panel.id='wineDetails';$('description').after(panel)}panel.replaceChildren();
@@ -41,6 +144,7 @@ function enhanceWine(wine){
  const link=note.querySelector('a');
  link.href=product||'https://www.systembolaget.se/produkt/vin/chateau-bouscasse-220401/';
  link.textContent='Systembolaget · nr '+link.href.match(/(\d+)\/$/)[1];
+ showReview(photo.parentElement,known?wine[0]:null);
  photo.alt=wine[0];photo.parentElement.style.display=known?'':'none';
  note.style.display=demo||!known?'none':'';
  $('bottle').parentElement.hidden=!known;document.querySelector('.demo-note').hidden=!known;
