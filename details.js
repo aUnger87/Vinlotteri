@@ -17,6 +17,21 @@ const wineProfiles={
 };
 const originalPhoto=document.getElementById('bottle').src;
 const wineReviews={
+ "Chablis 2025": {
+  "score": "Fynd",
+  "award": "",
+  "note": "Krispigt och fruktigt med grönt äpple, päron och grapefrukt.",
+  "source": "Vinbörsen",
+  "url": "https://vinborsen.se/product/1040773/chablis-bouchard-aine-fils-2018"
+ },
+ "Bread & Butter 2024": {
+  "score": "84",
+  "max": 100,
+  "award": "Snitt av två betyg",
+  "note": "Rund och generös med röda bär, söta kryddor och lätt sötma i avslutet.",
+  "source": "Wine-Searcher",
+  "url": "https://www.wine-searcher.com/find/bread%2Bbutter%2Bpinot%2Bnoir%2Bcalifornia%2Busa/2024?origin=product"
+ },
  "Château Bouscassé 2020": {
   "score": "94",
   "max": 100,
@@ -114,7 +129,8 @@ function showReview(scene,name){
  const card=document.createElement('a');
  card.className='wine-review';card.target='_blank';card.rel='noopener';card.href=review.url;
  const score=document.createElement('strong'),scale=document.createElement('small');
- score.textContent=review.score;scale.textContent='/'+review.max;score.append(scale);
+ score.textContent=review.score;
+ if(review.max){scale.textContent='/'+review.max;score.append(scale);}
  const award=document.createElement('b'),note=document.createElement('em'),source=document.createElement('span');
  award.textContent=review.award;note.textContent=review.note;source.textContent=review.source+' ↗';
  card.append(score,award,note,source);scene.append(card);
