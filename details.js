@@ -20,8 +20,8 @@ const wineReviews={
  "Chablis 2025": {
   "score": "Fynd",
   "award": "",
-  "note": "Krispigt och fruktigt med grönt äpple, päron och grapefrukt.",
-  "source": "Vinbörsen",
+  "note": "”En klunk och livet leker!”",
+  "source": "Bengt-Göran Kronstam · Vinbörsen",
   "url": "https://vinborsen.se/product/1040773/chablis-bouchard-aine-fils-2018"
  },
  "Bread & Butter 2024": {
