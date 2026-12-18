@@ -26,7 +26,7 @@ function openStandings() {
       bottles.append(icon);
     }
     if (!wines.length) bottles.textContent = '—';
-    row.insertCell().textContent = wines.join(' · ') || '—';
+    row.insertCell().textContent = wines.map(name=>wineProfiles[name]?.title||name).join(' · ') || '—';
   }
   $('standings').classList.toggle('compact', grouped.size > 10);
   $('continueDraw').textContent = state.wines.length ? 'Nästa dragning' : 'Avsluta kvällen';
